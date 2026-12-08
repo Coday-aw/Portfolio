@@ -4,8 +4,8 @@ import { useState, useEffect } from "react";
 import { useLanguage, type Lang } from "@/lib/i18n";
 
 const navLinks = [
-  { key: "projects", href: "#projects" },
   { key: "about", href: "#about" },
+  { key: "projects", href: "#projects" },
   { key: "skills", href: "#skills" },
   { key: "experience", href: "#timeline" },
   { key: "contact", href: "#contact" },
