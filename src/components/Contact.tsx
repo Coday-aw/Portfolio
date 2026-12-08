@@ -1,8 +1,12 @@
 "use client";
 import { useState } from "react";
 import emailjs from "@emailjs/browser";
+import { useLanguage } from "@/lib/i18n";
+import Reveal from "./Reveal";
+import SectionHeader from "./SectionHeader";
 
 export default function Contact() {
+  const { dict } = useLanguage();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -26,21 +30,15 @@ export default function Contact() {
       message: formData.message,
     };
 
-    emailjs.send(serviceId, templateId, templateParams, publicKey)
-      .then((response) => {
-        console.log("Email sent successfully!", response.status, response.text);
-        setStatus("sent");
-        setFormData({ name: "", email: "", message: "" });
-      })
-      .catch((error) => {
-        console.log("Failed to send email:", error);
-        setStatus("error");
-      });
-
-    setTimeout(() => setStatus("idle"), 4000);
+    try {
+      await emailjs.send(serviceId, templateId, templateParams, publicKey);
+      setStatus("sent");
+      setFormData({ name: "", email: "", message: "" });
+      setTimeout(() => setStatus("idle"), 4000);
+    } catch {
+      setStatus("error");
+    }
   };
-
-
 
   return (
     <section id="contact" className="relative py-28 overflow-hidden">
@@ -48,23 +46,19 @@ export default function Contact() {
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/5 rounded-full blur-[150px]" />
 
       <div className="relative max-w-6xl mx-auto px-6">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <p className="text-sm font-mono text-primary tracking-widest uppercase mb-3">
-            Let&apos;s Connect
-          </p>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-            Get In{" "}
-            <span className="gradient-text">Touch</span>
-          </h2>
-        </div>
+        <SectionHeader
+          eyebrow={dict.contact.eyebrow}
+          title={dict.contact.title}
+          highlight={dict.contact.highlight}
+        />
 
-        <div className="grid md:grid-cols-2 gap-12 items-start">
+        <Reveal>
+        <div className="grid md:grid-cols-2 gap-8 items-start">
           {/* Contact Info */}
           <div className="flex flex-col gap-6">
-            <div className="glass-card rounded-2xl p-6 hover:border-primary/30 transition-all duration-300 animate-fade-in-up hover-lift stagger-item">
+            <div className="glass-card rounded-2xl p-6 transition-all duration-300 card-glow">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center animate-rotate-in">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
@@ -81,15 +75,15 @@ export default function Contact() {
                   </svg>
                 </div>
                 <div>
-                  <p className="text-sm text-muted">Email</p>
+                  <p className="text-sm text-muted">{dict.contact.email}</p>
                   <a href="mailto:coday-aw@hotmail.com" className="font-medium hover:text-primary transition-colors">Coday-aw@hotmail.com</a>
                 </div>
               </div>
             </div>
 
-            <div className="glass-card rounded-2xl p-6 hover:border-primary/30 transition-all duration-300 animate-fade-in-up hover-lift stagger-item">
+            <div className="glass-card rounded-2xl p-6 transition-all duration-300 card-glow">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center animate-rotate-in">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
@@ -111,21 +105,21 @@ export default function Contact() {
                   </svg>
                 </div>
                 <div>
-                  <p className="text-sm text-muted">Location</p>
-                  <p className="font-medium">Sweden</p>
+                  <p className="text-sm text-muted">{dict.contact.location}</p>
+                  <p className="font-medium">{dict.contact.locationValue}</p>
                 </div>
               </div>
             </div>
 
             {/* Social Links */}
-            <div className="glass-card rounded-2xl p-6 hover:border-primary/30 transition-all duration-300 animate-fade-in-up hover-lift stagger-item">
-              <p className="text-sm text-muted mb-4">Find me online</p>
+            <div className="glass-card rounded-2xl p-6 transition-all duration-300 card-glow">
+              <p className="text-sm text-muted mb-4">{dict.contact.findMe}</p>
               <div className="flex gap-4">
                 <a
                   href="https://github.com/Coday-aw"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-surface-light border border-surface-border flex items-center justify-center hover:border-primary/50 hover:bg-primary/10 transition-all duration-300 hover:scale-110 stagger-item"
+                  className="w-10 h-10 rounded-xl bg-surface-light border border-surface-border flex items-center justify-center hover:border-primary/50 hover:bg-primary/10 transition-all duration-300 hover:scale-110"
                   aria-label="GitHub"
                 >
                   <svg
@@ -141,7 +135,7 @@ export default function Contact() {
                   href="https://www.linkedin.com/in/coday-awahmed-58783628b/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-surface-light border border-surface-border flex items-center justify-center hover:border-primary/50 hover:bg-primary/10 transition-all duration-300 hover:scale-110 stagger-item"
+                  className="w-10 h-10 rounded-xl bg-surface-light border border-surface-border flex items-center justify-center hover:border-primary/50 hover:bg-primary/10 transition-all duration-300 hover:scale-110"
                   aria-label="LinkedIn"
                 >
                   <svg
@@ -161,7 +155,7 @@ export default function Contact() {
           <form
             id="contact-form"
             onSubmit={handleSubmit}
-            className="glass-card rounded-2xl p-6 sm:p-8 animate-fade-in-up delay-200 hover-lift"
+            className="glass-card rounded-2xl p-6 sm:p-8"
           >
             <div className="flex flex-col gap-5">
               <div>
@@ -169,7 +163,7 @@ export default function Contact() {
                   htmlFor="name"
                   className="block text-sm text-muted mb-2"
                 >
-                  Name
+                  {dict.contact.name}
                 </label>
                 <input
                   id="name"
@@ -180,7 +174,7 @@ export default function Contact() {
                     setFormData({ ...formData, name: e.target.value })
                   }
                   className="w-full px-4 py-3 rounded-xl bg-surface border border-surface-border text-foreground placeholder:text-muted/50 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/25 transition-all duration-200 text-sm"
-                  placeholder="Your name"
+                  placeholder={dict.contact.namePlaceholder}
                 />
               </div>
               <div>
@@ -188,7 +182,7 @@ export default function Contact() {
                   htmlFor="email"
                   className="block text-sm text-muted mb-2"
                 >
-                  Email
+                  {dict.contact.email}
                 </label>
                 <input
                   id="email"
@@ -199,7 +193,7 @@ export default function Contact() {
                     setFormData({ ...formData, email: e.target.value })
                   }
                   className="w-full px-4 py-3 rounded-xl bg-surface border border-surface-border text-foreground placeholder:text-muted/50 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/25 transition-all duration-200 text-sm"
-                  placeholder="your@email.com"
+                  placeholder={dict.contact.emailPlaceholder}
                 />
               </div>
               <div>
@@ -207,7 +201,7 @@ export default function Contact() {
                   htmlFor="message"
                   className="block text-sm text-muted mb-2"
                 >
-                  Message
+                  {dict.contact.message}
                 </label>
                 <textarea
                   id="message"
@@ -218,19 +212,19 @@ export default function Contact() {
                     setFormData({ ...formData, message: e.target.value })
                   }
                   className="w-full px-4 py-3 rounded-xl bg-surface border border-surface-border text-foreground placeholder:text-muted/50 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/25 transition-all duration-200 text-sm resize-none"
-                  placeholder="Write your message here..."
+                  placeholder={dict.contact.messagePlaceholder}
                 />
               </div>
               <button
                 id="submit-button"
                 type="submit"
                 disabled={status === "sending"}
-                className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-medium transition-all duration-300 hover:shadow-lg hover:shadow-primary/25 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 hover:scale-105 active:scale-95"
+                className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-medium transition-all duration-300 hover:shadow-lg hover:shadow-primary/25 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-95"
               >
                 {status === "sending" ? (
                   <>
                     <span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Sending...
+                    {dict.contact.sending}
                   </>
                 ) : status === "sent" ? (
                   <>
@@ -240,7 +234,7 @@ export default function Contact() {
                       viewBox="0 0 24 24"
                       strokeWidth={2}
                       stroke="currentColor"
-                      className="w-4 h-4 animate-rotate-in"
+                      className="w-4 h-4"
                     >
                       <path
                         strokeLinecap="round"
@@ -248,15 +242,30 @@ export default function Contact() {
                         d="m4.5 12.75 6 6 9-13.5"
                       />
                     </svg>
-                    Message Sent!
+                    {dict.contact.sent}
                   </>
                 ) : (
-                  "Send Message"
+                  dict.contact.send
                 )}
               </button>
+              <p role="status" aria-live="polite" className="text-sm text-center min-h-5">
+                {status === "sent" && (
+                  <span className="text-accent">{dict.contact.success}</span>
+                )}
+                {status === "error" && (
+                  <span className="text-red-400">
+                    {dict.contact.error}{" "}
+                    <a href="mailto:coday-aw@hotmail.com" className="underline">
+                      coday-aw@hotmail.com
+                    </a>
+                    .
+                  </span>
+                )}
+              </p>
             </div>
           </form>
         </div>
+        </Reveal>
       </div>
     </section>
   );

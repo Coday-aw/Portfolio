@@ -1,52 +1,54 @@
-import { skills } from "@/lib/data";
+"use client";
 
+import { skills } from "@/lib/data";
+import { useLanguage } from "@/lib/i18n";
+import Reveal from "./Reveal";
+import SectionHeader from "./SectionHeader";
 
 export default function TechStack() {
+  const { dict, t } = useLanguage();
+
   return (
     <section id="skills" className="relative py-28 overflow-hidden">
-      {/* Background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[150px]" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-primary/5 rounded-full blur-[150px]" />
 
       <div className="relative max-w-6xl mx-auto px-6">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <p className="text-sm font-mono text-primary tracking-widest uppercase mb-3">
-            What I Work With
-          </p>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-            Tech Stack &{" "}
-            <span className="gradient-text">Skills</span>
-          </h2>
-        </div>
+        <SectionHeader
+          eyebrow={dict.skills.eyebrow}
+          title={dict.skills.title}
+          highlight={dict.skills.highlight}
+        />
 
-        {/* Skills Grid */}
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-3 gap-6">
           {skills.map((group, groupIndex) => (
-            <div
-              key={group.category}
-              className="glass-card rounded-2xl p-6 hover:border-primary/30 transition-all duration-300 hover:-translate-y-1 animate-fade-in-up stagger-item"
-              style={{ animationDelay: `${groupIndex * 100}ms` }}
-            >
-              <h3 className="text-lg font-semibold mb-5 text-foreground">
-                {group.category}
-              </h3>
-              <div className="grid grid-cols-2 gap-3">
-                {group.items.map((skill, skillIndex) => (
-                  <div
-                    key={skill.name}
-                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-surface/80 border border-surface-border/50 hover:border-primary/40 hover:bg-surface-light/60 transition-all duration-200 group hover-lift stagger-item"
-                    style={{ animationDelay: `${groupIndex * 100 + skillIndex * 50}ms` }}
-                  >
-                    <span className="text-lg group-hover:scale-110 transition-transform duration-200 animate-rotate-in">
-                      {skill.icon}
-                    </span>
-                    <span className="text-sm text-muted group-hover:text-foreground transition-colors">
-                      {skill.name}
-                    </span>
-                  </div>
-                ))}
+            <Reveal key={group.category.en} delay={groupIndex * 120} className="h-full">
+              <div className="card-glow glass-card h-full rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1">
+                <div className="mb-6">
+                  <h3 className="text-xl font-semibold text-foreground">{t(group.category)}</h3>
+                  <p className="text-sm text-muted mt-1">{t(group.description)}</p>
+                  <div className="mt-4 h-px bg-linear-to-r from-primary/60 via-accent/40 to-transparent" />
+                </div>
+
+                <ul className="grid grid-cols-2 gap-3">
+                  {group.items.map((skill) => {
+                    const Icon = skill.icon;
+                    return (
+                      <li
+                        key={skill.name}
+                        className="group flex items-center gap-3 px-3 py-3 rounded-xl bg-surface/80 border border-surface-border/50 text-sm text-muted hover:text-foreground hover:bg-surface-light/60 hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200"
+                      >
+                        <Icon
+                          className="w-5 h-5 shrink-0 opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-200"
+                          style={{ color: skill.color }}
+                          aria-hidden="true"
+                        />
+                        <span>{skill.name}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>

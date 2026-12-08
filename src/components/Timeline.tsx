@@ -1,7 +1,14 @@
+"use client";
+
 
 import { timeline } from "@/lib/data";
+import { useLanguage } from "@/lib/i18n";
+import Reveal from "./Reveal";
+import SectionHeader from "./SectionHeader";
 
 export default function Timeline() {
+  const { dict, t } = useLanguage();
+
   return (
     <section id="timeline" className="relative py-28 overflow-hidden">
       {/* Background effects */}
@@ -9,57 +16,43 @@ export default function Timeline() {
       <div className="absolute top-1/4 -right-32 w-96 h-96 bg-accent/5 rounded-full blur-[120px]" />
 
       <div className="relative max-w-4xl mx-auto px-6">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <p className="text-sm font-mono text-primary tracking-widest uppercase mb-3">
-            My Journey
-          </p>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-            Experience &{" "}
-            <span className="gradient-text">Education</span>
-          </h2>
-        </div>
+        <SectionHeader
+          eyebrow={dict.timeline.eyebrow}
+          title={dict.timeline.title}
+          highlight={dict.timeline.highlight}
+        />
 
         {/* Timeline */}
         <div className="relative">
           {/* Vertical Line */}
-          <div className="absolute left-1/2 transform -translate-x-1/2 w-0.5 h-full bg-linear-to-b from-primary via-accent to-transparent" />
+          <div className="absolute left-4 md:left-1/2 -translate-x-1/2 w-0.5 h-full bg-linear-to-b from-primary via-accent to-transparent" />
 
           {/* Timeline Items */}
-          <div className="space-y-12">
+          <div className="space-y-10 md:space-y-0">
             {timeline.map((item, index) => (
-              <div key={index} className="relative">
+              <div key={index} className={`relative ${index > 0 ? "md:-mt-20" : ""}`}>
                 {/* Timeline Dot */}
-                <div className="absolute left-1/2 transform -translate-x-1/2 -translate-y-1/2 top-0">
-                  <div className="relative">
+                <div className="absolute left-4 md:left-1/2 -translate-x-1/2 top-6 -translate-y-1/2 md:top-0">
+                  <div className="relative w-4 h-4">
                     {/* Outer glow */}
                     <div
-                      className={`absolute inset-0 rounded-full blur-md ${
+                      className={`absolute -inset-2 rounded-full blur-md ${
                         item.type === "experience" ? "bg-accent/40" : "bg-primary/40"
                       }`}
-                      style={{
-                        width: "28px",
-                        height: "28px",
-                        marginLeft: "-14px",
-                        marginTop: "-14px",
-                      }}
                     />
                     {/* Dot */}
                     <div
                       className={`relative w-4 h-4 rounded-full border-4 border-background ${
                         item.type === "experience" ? "bg-accent" : "bg-primary"
-                      } transition-all duration-300 hover:scale-125`}
-                      style={{
-                        marginLeft: "-8px",
-                        marginTop: "-8px",
-                      }}
+                      }`}
                     />
                   </div>
                 </div>
 
                 {/* Content Card */}
-                <div className={`ml-auto w-1/2 ${index % 2 === 0 ? "mr-auto ml-0 pr-16" : "pl-16"}`}>
-                  <div className="glass-card rounded-xl p-6 hover:border-primary/30 transition-all duration-300 group animate-fade-in-up hover:scale-105">
+                <div className={`pl-12 md:pl-0 md:w-1/2 ${index % 2 === 0 ? "md:mr-auto md:pr-16" : "md:ml-auto md:pl-16"}`}>
+                  <Reveal>
+                  <div className="card-glow glass-card rounded-xl p-6 transition-all duration-300 group hover:-translate-y-1">
                     {/* Icon and Type Badge */}
                     <div className="flex items-center gap-3 mb-2">
                       <span className="text-2xl">{item.icon}</span>
@@ -70,22 +63,23 @@ export default function Timeline() {
                             : "bg-primary/20 text-primary"
                         }`}
                       >
-                        {item.type}
+                        {dict.timeline[item.type as "experience" | "education"]}
                       </span>
                     </div>
 
                     {/* Title and Company */}
                     <h3 className="text-lg font-bold mb-1 group-hover:text-primary-light transition-colors">
-                      {item.title}
+                      {t(item.title)}
                     </h3>
                     <p className="text-sm text-primary mb-3">{item.company}</p>
 
                     {/* Date */}
-                    <p className="text-xs font-mono text-muted mb-3">{item.date}</p>
+                    <p className="text-xs font-mono text-muted mb-3">{t(item.date)}</p>
 
                     {/* Description */}
-                    <p className="text-sm text-muted leading-relaxed">{item.description}</p>
+                    <p className="text-sm text-muted leading-relaxed">{t(item.description)}</p>
                   </div>
+                  </Reveal>
                 </div>
               </div>
             ))}
